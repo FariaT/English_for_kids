@@ -56,6 +56,7 @@ small{display:block}
 
 <nav id="nav"></nav>
 <section id="game"></section>
+<small>Dictionary: <a href="https://github.com/MinhasKamal/BengaliDictionary">Minhas Kamal, Bengali Dictionary</a> (<a href="LICENSE-dictionary.txt">GPL-3.0</a>), filtered.</small>
 </main>
 
 <script>
@@ -67,6 +68,9 @@ const WORDS = DATA.split(";").map(x => { const [w,p,b] = x.split(","); return {w
 const DICT = new Map(WORDS.map(x => [x.w, x]));
 const ROMANS = "baba,maa,shishu,bhai,bon,dada,dadi,biral,kukur,goru,chhagol,murgi,hash,machh,pakhi,bagh,shingho,hati,banor,bang,pipra,moumachhi,apel,kola,aam,angur,komola,dim,dudh,bhat,pauruti,pani,shurjo,chand,tara,brishti,gachh,phul,pata,agun,boi,kolom,pencil,bag,school,bari,bichhana,dorja,cheyar,bol,ghuri,gari,bus,train,nouka,tupi,juta,chokh,kaan,naak,mukh,haat,paa,laal,neel,shobuj,holud,khaowa,ghumano,dourano,pora,khela,khushi,dukkhito,boro,chhoto,hae,naa,bhalo,bondhu,shikkhok,hello,dhonnobad".split(",");
 const ROMAN = Object.fromEntries(WORDS.map((x,i) => [x.w, ROMANS[i]]));
+// more words: word,Bangla,sound. Add your own at the start, ending each with ;
+const MORE = "mother,মা,maa;mummy,মা,maa;mama,মামা,mama;ma,মা,maa;father,বাবা,baba;papa,বাবা,baba;daddy,বাবা,baba;parents,বাবা-মা,baba maa;son,ছেলে,chhele;daughter,মেয়ে,meye;boy,ছেলে,chhele;girl,মেয়ে,meye;man,পুরুষ,purush;woman,মহিলা,mohila;uncle,চাচা / মামা,chacha ba mama;aunt,চাচি / খালা,chachi ba khala;family,পরিবার,poribar;child,শিশু,shishu;king,রাজা,raja;queen,রানী,rani;doctor,ডাক্তার,daktar;student,ছাত্র,chhatro;head,মাথা,matha;hair,চুল,chul;face,মুখ,mukh;tooth,দাঁত,daat;teeth,দাঁত,daat;tongue,জিভ,jibh;neck,গলা,gola;finger,আঙুল,angul;leg,পা,paa;arm,বাহু,bahu;stomach,পেট,pet;horse,ঘোড়া,ghora;sheep,ভেড়া,bhera;rabbit,খরগোশ,khorgosh;mouse,ইঁদুর,idur;rat,ইঁদুর,idur;snake,সাপ,shaap;bear,ভালুক,bhaluk;deer,হরিণ,horin;fox,শিয়াল,shiyal;crow,কাক,kaak;parrot,টিয়া পাখি,tiya pakhi;butterfly,প্রজাপতি,projapoti;food,খাবার,khabar;fruit,ফল,phol;vegetable,সবজি,shobji;potato,আলু,aalu;tomato,টমেটো,tomato;onion,পেঁয়াজ,peyaj;salt,লবণ,lobon;sugar,চিনি,chini;tea,চা,cha;meat,মাংস,mangsho;coconut,নারকেল,narkel;sky,আকাশ,akash;cloud,মেঘ,megh;river,নদী,nodi;sea,সমুদ্র,shomudro;hill,পাহাড়,pahar;road,রাস্তা,rasta;garden,বাগান,bagan;grass,ঘাস,ghash;air,বাতাস,batash;wind,বাতাস,batash;earth,পৃথিবী,prithibi;soil,মাটি,mati;day,দিন,din;night,রাত,raat;morning,সকাল,shokal;evening,সন্ধ্যা,shondha;today,আজ,aaj;tomorrow,আগামীকাল,agamikal;house,বাড়ি,bari;room,ঘর,ghor;window,জানালা,janala;table,টেবিল,table;fan,পাখা,pakha;light,আলো,alo;clock,ঘড়ি,ghori;cup,কাপ,cup;plate,থালা,thala;glass,গ্লাস,glass;spoon,চামচ,chamoch;box,বাক্স,baksho;key,চাবি,chabi;paper,কাগজ,kagoj;shirt,জামা,jama;doll,পুতুল,putul;toy,খেলনা,khelna;money,টাকা,taka;go,যাওয়া,jawa;come,আসা,asha;sit,বসা,bosha;stand,দাঁড়ানো,darano;walk,হাঁটা,hata;jump,লাফ দেওয়া,laaf dewa;drink,পান করা,paan kora;write,লেখা,lekha;sing,গান গাওয়া,gaan gawa;dance,নাচা,nacha;laugh,হাসা,hasha;cry,কাঁদা,kada;see,দেখা,dekha;hear,শোনা,shona;give,দেওয়া,dewa;take,নেওয়া,newa;open,খোলা,khola;close,বন্ধ করা,bondho kora;wash,ধোয়া,dhoya;love,ভালোবাসা,bhalobasha;white,সাদা,shada;black,কালো,kalo;pink,গোলাপি,golapi;hot,গরম,gorom;cold,ঠান্ডা,thanda;new,নতুন,notun;old,পুরানো,purano;bad,খারাপ,kharap;tall,লম্বা,lomba;short,খাটো,khato;fast,দ্রুত,druto;slow,ধীর,dheer;clean,পরিষ্কার,porishkar;dirty,নোংরা,nongra;one,এক,ek;two,দুই,dui;three,তিন,teen;four,চার,char;five,পাঁচ,paach;six,ছয়,chhoy;seven,সাত,shaat;eight,আট,aat;nine,নয়,noy;ten,দশ,dosh;i,আমি,ami;you,তুমি,tumi;he,সে,she;she,সে,she;we,আমরা,amra;my,আমার,amar;name,নাম,naam;please,দয়া করে,doya kore;sorry,দুঃখিত,dukkhito";
+MORE.split(";").forEach(x => { const [w,b,r] = x.split(","); DICT.set(w, {w,b,p:""}); ROMAN[w] = r; });
 const PICS = WORDS.filter(x => x.p && x.w.length <= 6);
 
 const $ = id => document.getElementById(id);
@@ -160,15 +164,17 @@ async function lookup(){
   if (!word) { $("msg").textContent = "Type a word first 🙂"; return; }
   const id = ++run; current = word; hush();
   const tiles = makeTiles(word);
-  let item = DICT.get(word);
+  const base = DICT.has(word) ? word : word.replace(/s$/,"");
+  let item = DICT.get(base);
   $("pic").textContent = item ? item.p : "";
   $("mean").textContent = item ? item.b : "…";
   $("msg").textContent = "";
-  const meaning = item ? Promise.resolve(item.b) : online(word);
+  const meaning = item ? Promise.resolve(item.b) : fromDictionary(word);
   meaning.then(b => {
     if (id !== run) return;
     $("mean").textContent = b || "";
-    if (!item) $("msg").textContent = b ? "Online guess. Ask a grown-up to check." : "No meaning found. Check the spelling.";
+    if (b === null) $("msg").textContent = "Dictionary did not load. Check that words.json is uploaded.";
+    else if (b === "") $("msg").textContent = "No meaning found. Check the spelling.";
   });
   for (let i = 0; i < tiles.length; i++) {
     if (word[i] === " ") continue;
@@ -184,14 +190,15 @@ async function lookup(){
   await say(word + " means", "en-US", .85);
   if (id !== run) return;
   if (hasVoice("bn")) say(b, "bn-BD", .85);
-  else if (ROMAN[word]) say(ROMAN[word], "en-IN", .85);
+  else if (ROMAN[base]) say(ROMAN[base], "en-IN", .85);
 }
-async function online(word){
-  try {
-    const r = await fetch("https://api.mymemory.translated.net/get?langpair=en|bn&q=" + encodeURIComponent(word));
-    const t = (await r.json()).responseData.translatedText;
-    return /[\u0980-\u09FF]/.test(t) ? t : "";
-  } catch(e) { return ""; }
+// big dictionary (words.json), loaded once
+const big = fetch("words.json").then(r => r.ok ? r.json() : null).catch(() => null);
+async function fromDictionary(word){
+  const d = await big;
+  if (!d) return null;
+  for (const w of [word, word.replace(/s$/,"")]) if (Object.hasOwn(d, w)) return d[w];
+  return "";
 }
 function btn(text, fn){
   const b = document.createElement("button");

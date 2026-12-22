@@ -25,7 +25,7 @@ input{width:100%;font-size:2rem;text-align:center;padding:8px;margin:8px 0}
 .tile.on{background:var(--berry);color:var(--white);transform:translateY(-10px)}
 .big{font-size:4rem;line-height:1.3}
 .bn{font-size:2rem;font-weight:800;color:var(--leaf)}
-nav{display:grid;grid-template-columns:repeat(5,1fr);gap:6px;margin-top:22px}
+nav{margin-top:6px}.grp{font-weight:800;margin:12px 0 4px;text-align:left;font-size:1.1rem}.grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(80px,1fr));gap:6px}.sub button{min-height:40px;font-size:.9rem;padding:4px 10px}.mem{display:grid;grid-template-columns:repeat(3,1fr);gap:8px}.mem button{min-height:84px;font-size:1.5rem}h2{font-size:1.3rem}
 nav button{font-size:.85rem;padding:6px 2px;line-height:1.3}
 nav span{display:block;font-size:1.6rem}
 nav button[aria-pressed=true]{background:var(--ink);color:var(--white)}
@@ -34,11 +34,12 @@ nav button[aria-pressed=true]{background:var(--ink);color:var(--white)}
 button.right{background:var(--leaf);color:var(--white)}
 button.wrong{opacity:.35}
 #msg,#gmsg{min-height:1.6em;font-weight:800}
-small{display:block}
+small{display:block}#stars small{font-size:.75rem}#toast{position:fixed;top:12px;left:50%;transform:translateX(-50%);background:var(--ink);color:var(--white);padding:10px 20px;border-radius:99px;font-weight:800;z-index:9}#toast[hidden]{display:none}
 </style>
 </head>
 <body>
 <main>
+<div id="toast" hidden></div>
 <header><h1 id="title">English for Zo</h1><div id="stars">⭐ 0</div></header>
 
 <section>
@@ -54,8 +55,9 @@ small{display:block}
   <div id="msg" aria-live="polite"></div>
 </section>
 
-<nav id="nav"></nav>
 <section id="game"></section>
+<h2 style="margin-top:18px">Pick a game</h2>
+<nav id="nav"></nav>
 <small>Dictionary: <a href="https://github.com/MinhasKamal/BengaliDictionary">Minhas Kamal, Bengali Dictionary</a> (<a href="LICENSE-dictionary.txt">GPL-3.0</a>), filtered.</small>
 </main>
 
@@ -70,16 +72,27 @@ const ROMANS = "baba,maa,shishu,bhai,bon,dada,dadi,biral,kukur,goru,chhagol,murg
 const ROMAN = Object.fromEntries(WORDS.map((x,i) => [x.w, ROMANS[i]]));
 // more words: word,Bangla,sound. Add your own at the start, ending each with ;
 const MORE = "mother,মা,maa;mummy,মা,maa;mama,মামা,mama;ma,মা,maa;father,বাবা,baba;papa,বাবা,baba;daddy,বাবা,baba;parents,বাবা-মা,baba maa;son,ছেলে,chhele;daughter,মেয়ে,meye;boy,ছেলে,chhele;girl,মেয়ে,meye;man,পুরুষ,purush;woman,মহিলা,mohila;uncle,চাচা / মামা,chacha ba mama;aunt,চাচি / খালা,chachi ba khala;family,পরিবার,poribar;child,শিশু,shishu;king,রাজা,raja;queen,রানী,rani;doctor,ডাক্তার,daktar;student,ছাত্র,chhatro;head,মাথা,matha;hair,চুল,chul;face,মুখ,mukh;tooth,দাঁত,daat;teeth,দাঁত,daat;tongue,জিভ,jibh;neck,গলা,gola;finger,আঙুল,angul;leg,পা,paa;arm,বাহু,bahu;stomach,পেট,pet;horse,ঘোড়া,ghora;sheep,ভেড়া,bhera;rabbit,খরগোশ,khorgosh;mouse,ইঁদুর,idur;rat,ইঁদুর,idur;snake,সাপ,shaap;bear,ভালুক,bhaluk;deer,হরিণ,horin;fox,শিয়াল,shiyal;crow,কাক,kaak;parrot,টিয়া পাখি,tiya pakhi;butterfly,প্রজাপতি,projapoti;food,খাবার,khabar;fruit,ফল,phol;vegetable,সবজি,shobji;potato,আলু,aalu;tomato,টমেটো,tomato;onion,পেঁয়াজ,peyaj;salt,লবণ,lobon;sugar,চিনি,chini;tea,চা,cha;meat,মাংস,mangsho;coconut,নারকেল,narkel;sky,আকাশ,akash;cloud,মেঘ,megh;river,নদী,nodi;sea,সমুদ্র,shomudro;hill,পাহাড়,pahar;road,রাস্তা,rasta;garden,বাগান,bagan;grass,ঘাস,ghash;air,বাতাস,batash;wind,বাতাস,batash;earth,পৃথিবী,prithibi;soil,মাটি,mati;day,দিন,din;night,রাত,raat;morning,সকাল,shokal;evening,সন্ধ্যা,shondha;today,আজ,aaj;tomorrow,আগামীকাল,agamikal;house,বাড়ি,bari;room,ঘর,ghor;window,জানালা,janala;table,টেবিল,table;fan,পাখা,pakha;light,আলো,alo;clock,ঘড়ি,ghori;cup,কাপ,cup;plate,থালা,thala;glass,গ্লাস,glass;spoon,চামচ,chamoch;box,বাক্স,baksho;key,চাবি,chabi;paper,কাগজ,kagoj;shirt,জামা,jama;doll,পুতুল,putul;toy,খেলনা,khelna;money,টাকা,taka;go,যাওয়া,jawa;come,আসা,asha;sit,বসা,bosha;stand,দাঁড়ানো,darano;walk,হাঁটা,hata;jump,লাফ দেওয়া,laaf dewa;drink,পান করা,paan kora;write,লেখা,lekha;sing,গান গাওয়া,gaan gawa;dance,নাচা,nacha;laugh,হাসা,hasha;cry,কাঁদা,kada;see,দেখা,dekha;hear,শোনা,shona;give,দেওয়া,dewa;take,নেওয়া,newa;open,খোলা,khola;close,বন্ধ করা,bondho kora;wash,ধোয়া,dhoya;love,ভালোবাসা,bhalobasha;white,সাদা,shada;black,কালো,kalo;pink,গোলাপি,golapi;hot,গরম,gorom;cold,ঠান্ডা,thanda;new,নতুন,notun;old,পুরানো,purano;bad,খারাপ,kharap;tall,লম্বা,lomba;short,খাটো,khato;fast,দ্রুত,druto;slow,ধীর,dheer;clean,পরিষ্কার,porishkar;dirty,নোংরা,nongra;one,এক,ek;two,দুই,dui;three,তিন,teen;four,চার,char;five,পাঁচ,paach;six,ছয়,chhoy;seven,সাত,shaat;eight,আট,aat;nine,নয়,noy;ten,দশ,dosh;i,আমি,ami;you,তুমি,tumi;he,সে,she;she,সে,she;we,আমরা,amra;my,আমার,amar;name,নাম,naam;please,দয়া করে,doya kore;sorry,দুঃখিত,dukkhito";
-MORE.split(";").forEach(x => { const [w,b,r] = x.split(","); DICT.set(w, {w,b,p:""}); ROMAN[w] = r; });
-const PICS = WORDS.filter(x => x.p && x.w.length <= 6);
+MORE.split(";").forEach(x => { const [w,b,r] = x.split(","); if (!DICT.has(w)) DICT.set(w, {w,b,p:""}); ROMAN[w] = r; });
 
 const $ = id => document.getElementById(id);
 document.title = $("title").textContent = "English for " + NAME;
 
-let stars = 0;
-try { stars = +localStorage.getItem("stars") || 0; } catch(e) {}
-const showStars = () => $("stars").textContent = "⭐ " + stars;
-function addStar(){ stars++; showStars(); try { localStorage.setItem("stars", stars); } catch(e) {} }
+let score = 0, streak = 0;
+try { score = +localStorage.getItem("score") || 0; } catch(e) {}
+const LEVELS = ["Seed 🌱","Sprout 🌿","Explorer 🧭","Word Wizard 🧙","Super Reader 🦸","Champion 🏆"];
+const lvl = () => Math.min(Math.floor(score / 100), LEVELS.length - 1);
+function showStars(){ $("stars").innerHTML = `⭐ ${score}<small>${LEVELS[lvl()]}${streak > 1 ? " · 🔥" + streak : ""}</small>`; }
+function toast(t){ const e = $("toast"); e.textContent = t; e.hidden = false; setTimeout(() => e.hidden = true, 2800); }
+function addStar(){
+  const before = lvl(); streak++;
+  const pts = 10 + Math.min(streak - 1, 5) * 2;
+  score += pts;
+  try { localStorage.setItem("score", score); } catch(e) {}
+  showStars();
+  if (lvl() > before) { toast("🎉 Level up! " + LEVELS[lvl()]); say("Level up!", "en-US", 1, 1.4); }
+  return pts;
+}
+function miss(){ streak = 0; showStars(); }
 showStars();
 
 // ---------- voice ----------
@@ -146,7 +159,7 @@ function boo(){
   o.connect(g).connect(ac.destination); o.start(t); o.stop(t + .7);
 }
 let oopsNo = 0;
-function oops(){ run++; hush(); if (oopsNo++ % 2) boo(); else say("No!", "en-US", .85, .9); }
+function oops(){ miss(); run++; hush(); if (oopsNo++ % 2) boo(); else say("No!", "en-US", .85, .9); }
 
 // ---------- word search ----------
 let run = 0, current = "";
@@ -227,91 +240,204 @@ $("mic").onclick = () => {
   r.start();
 };
 
+// ---------- topics ----------
+const mk = s => s.split(";").map(x => { const [w,p,b] = x.split(","); return {w,p,b}; });
+const TOPICS = {
+  fruits: ["🍓","Fruits","ফল","apple,🍎,আপেল;banana,🍌,কলা;mango,🥭,আম;grape,🍇,আঙুর;orange,🍊,কমলা;watermelon,🍉,তরমুজ;pineapple,🍍,আনারস;strawberry,🍓,স্ট্রবেরি;cherry,🍒,চেরি;peach,🍑,পীচ;pear,🍐,নাশপাতি;lemon,🍋,লেবু;coconut,🥥,নারকেল;kiwi,🥝,কিউই;melon,🍈,খরমুজ"],
+  vegetables: ["🥕","Veggies","সবজি","potato,🥔,আলু;tomato,🍅,টমেটো;carrot,🥕,গাজর;corn,🌽,ভুট্টা;onion,🧅,পেঁয়াজ;garlic,🧄,রসুন;chili,🌶️,মরিচ;cucumber,🥒,শসা;broccoli,🥦,ব্রকলি;mushroom,🍄,মাশরুম;lettuce,🥬,লেটুস;bean,🫘,শিম"],
+  animals: ["🦁","Animals","পশু","cat,🐱,বিড়াল;dog,🐶,কুকুর;cow,🐮,গরু;goat,🐐,ছাগল;horse,🐴,ঘোড়া;sheep,🐑,ভেড়া;pig,🐷,শূকর;rabbit,🐰,খরগোশ;mouse,🐭,ইঁদুর;lion,🦁,সিংহ;tiger,🐯,বাঘ;elephant,🐘,হাতি;monkey,🐵,বানর;bear,🐻,ভালুক;deer,🦌,হরিণ;fox,🦊,শিয়াল;wolf,🐺,নেকড়ে;zebra,🦓,জেব্রা;giraffe,🦒,জিরাফ;camel,🐪,উট;kangaroo,🦘,ক্যাঙ্গারু;koala,🐨,কোয়ালা;panda,🐼,পান্ডা;snake,🐍,সাপ;frog,🐸,ব্যাঙ;bat,🦇,বাদুড়;turtle,🐢,কচ্ছপ;crocodile,🐊,কুমির"],
+  birds: ["🦜","Birds","পাখি","bird,🐦,পাখি;duck,🦆,হাঁস;hen,🐔,মুরগি;chick,🐥,মুরগির ছানা;parrot,🦜,টিয়া পাখি;owl,🦉,পেঁচা;eagle,🦅,ঈগল;peacock,🦚,ময়ূর;swan,🦢,রাজহাঁস;penguin,🐧,পেঙ্গুইন;turkey,🦃,টার্কি;dove,🕊️,কবুতর;flamingo,🦩,ফ্লেমিঙ্গো"],
+  bugs: ["🦋","Bugs","পোকা","ant,🐜,পিঁপড়া;bee,🐝,মৌমাছি;butterfly,🦋,প্রজাপতি;spider,🕷️,মাকড়সা;ladybug,🐞,লেডিবাগ;mosquito,🦟,মশা;fly,🪰,মাছি;snail,🐌,শামুক;worm,🪱,কেঁচো;caterpillar,🐛,শুঁয়োপোকা;scorpion,🦂,বিছা"],
+  sea: ["🐋","Sea","সমুদ্র","fish,🐟,মাছ;whale,🐋,তিমি;dolphin,🐬,শুশুক;shark,🦈,হাঙর;octopus,🐙,অক্টোপাস;crab,🦀,কাঁকড়া;shrimp,🦐,চিংড়ি;squid,🦑,স্কুইড;seal,🦭,সিল;lobster,🦞,গলদা চিংড়ি"],
+  body: ["🖐️","Body","শরীর","eye,👁️,চোখ;ear,👂,কান;nose,👃,নাক;mouth,👄,মুখ;hand,✋,হাত;foot,🦶,পা;tooth,🦷,দাঁত;tongue,👅,জিভ;leg,🦵,পা;arm,💪,বাহু;brain,🧠,মস্তিষ্ক;bone,🦴,হাড়;heart,🫀,হৃদয়"],
+  colors: ["🌈","Colors","রং","red,🔴,লাল;blue,🔵,নীল;green,🟢,সবুজ;yellow,🟡,হলুদ;orange,🟠,কমলা;purple,🟣,বেগুনি;brown,🟤,বাদামি;black,⚫,কালো;white,⚪,সাদা;pink,💗,গোলাপি"],
+  vehicles: ["🚗","Vehicles","যানবাহন","car,🚗,গাড়ি;bus,🚌,বাস;train,🚆,ট্রেন;boat,⛵,নৌকা;plane,✈️,বিমান;bike,🚲,সাইকেল;truck,🚚,ট্রাক;ship,🚢,জাহাজ;rocket,🚀,রকেট;helicopter,🚁,হেলিকপ্টার;taxi,🚕,ট্যাক্সি;tractor,🚜,ট্রাক্টর;ambulance,🚑,অ্যাম্বুলেন্স;scooter,🛵,স্কুটার;rickshaw,🛺,রিকশা;jeep,🚙,জিপ;van,🚐,ভ্যান;firetruck,🚒,ফায়ার ট্রাক"],
+  actions: ["🏃","Actions","কাজ","eat,🍽️,খাওয়া;sleep,😴,ঘুমানো;run,🏃,দৌড়ানো;read,📖,পড়া;play,🎮,খেলা;walk,🚶,হাঁটা;jump,🤸,লাফানো;swim,🏊,সাঁতার কাটা;dance,💃,নাচা;sing,🎤,গান গাওয়া;write,✍️,লেখা;cry,😭,কাঁদা;laugh,😂,হাসা;draw,🖍️,আঁকা;cook,🍳,রান্না করা;drink,🥤,পান করা;wash,🧼,ধোয়া;climb,🧗,চড়া;ride,🚴,চালানো;clap,👏,হাততালি দেওয়া"],
+  food: ["🍕","Food","খাবার","bread,🍞,পাউরুটি;rice,🍚,ভাত;egg,🥚,ডিম;milk,🥛,দুধ;cake,🎂,কেক;pizza,🍕,পিৎজা;burger,🍔,বার্গার;cookie,🍪,বিস্কুট;candy,🍬,লজেন্স;chocolate,🍫,চকলেট;honey,🍯,মধু;cheese,🧀,পনির;noodles,🍜,নুডলস;sandwich,🥪,স্যান্ডউইচ;salt,🧂,লবণ;juice,🧃,রস;fries,🍟,ফ্রাই"],
+  home: ["🏠","Home","ঘর","house,🏠,বাড়ি;bed,🛏️,বিছানা;chair,🪑,চেয়ার;door,🚪,দরজা;window,🪟,জানালা;lamp,💡,বাতি;key,🔑,চাবি;clock,⏰,ঘড়ি;phone,📱,ফোন;tv,📺,টিভি;broom,🧹,ঝাড়ু;bucket,🪣,বালতি;toothbrush,🪥,টুথব্রাশ;bathtub,🛁,বাথটাব;cup,☕,কাপ;fork,🍴,কাঁটা চামচ;spoon,🥄,চামচ;sofa,🛋️,সোফা"],
+  clothes: ["👕","Clothes","পোশাক","hat,🧢,টুপি;shoe,👟,জুতা;shirt,👕,জামা;pants,👖,প্যান্ট;dress,👗,ফ্রক;socks,🧦,মোজা;coat,🧥,কোট;glasses,👓,চশমা;scarf,🧣,স্কার্ফ;gloves,🧤,দস্তানা;bag,🎒,ব্যাগ;umbrella,☂️,ছাতা;watch,⌚,হাতঘড়ি;crown,👑,মুকুট"],
+  nature: ["🌳","Nature","প্রকৃতি","sun,☀️,সূর্য;moon,🌙,চাঁদ;star,⭐,তারা;rain,🌧️,বৃষ্টি;cloud,☁️,মেঘ;snow,❄️,তুষার;wind,💨,বাতাস;fire,🔥,আগুন;rainbow,🌈,রংধনু;mountain,⛰️,পাহাড়;tree,🌳,গাছ;flower,🌸,ফুল;leaf,🍃,পাতা;wave,🌊,ঢেউ;lightning,⚡,বজ্রপাত;island,🏝️,দ্বীপ;volcano,🌋,আগ্নেয়গিরি;earth,🌍,পৃথিবী"],
+  school: ["🏫","School","স্কুল","book,📕,বই;pen,🖊️,কলম;pencil,✏️,পেন্সিল;school,🏫,স্কুল;scissors,✂️,কাঁচি;ruler,📏,স্কেল;paper,📄,কাগজ;computer,💻,কম্পিউটার;bell,🔔,ঘণ্টা;paint,🎨,রং;notebook,📓,খাতা;calendar,📅,ক্যালেন্ডার"],
+  toys: ["🧸","Toys","খেলনা","ball,⚽,বল;kite,🪁,ঘুড়ি;doll,🪆,পুতুল;drum,🥁,ঢোল;guitar,🎸,গিটার;piano,🎹,পিয়ানো;balloon,🎈,বেলুন;gift,🎁,উপহার;robot,🤖,রোবট;puzzle,🧩,ধাঁধা;teddy,🧸,টেডি বিয়ার;dice,🎲,লুডু;violin,🎻,বেহালা;trumpet,🎺,ট্রাম্পেট"],
+  jobs: ["🧑‍⚕️","Jobs","পেশা","doctor,🧑‍⚕️,ডাক্তার;teacher,🧑‍🏫,শিক্ষক;farmer,🧑‍🌾,কৃষক;chef,🧑‍🍳,বাবুর্চি;police,👮,পুলিশ;pilot,🧑‍✈️,পাইলট;firefighter,🧑‍🚒,দমকলকর্মী;artist,🧑‍🎨,শিল্পী;singer,🧑‍🎤,গায়ক;astronaut,🧑‍🚀,নভোচারী;scientist,🧑‍🔬,বিজ্ঞানী"],
+  numbers: ["🔢","Numbers","সংখ্যা","one,1️⃣,এক;two,2️⃣,দুই;three,3️⃣,তিন;four,4️⃣,চার;five,5️⃣,পাঁচ;six,6️⃣,ছয়;seven,7️⃣,সাত;eight,8️⃣,আট;nine,9️⃣,নয়;ten,🔟,দশ;zero,0️⃣,শূন্য"],
+  feelings: ["😀","Feelings","অনুভূতি","happy,😀,খুশি;sad,😢,দুঃখী;angry,😠,রাগী;sleepy,😪,ঘুম ঘুম;scared,😨,ভীত;surprised,😲,অবাক;love,😍,ভালোবাসা;cool,😎,দারুণ;sick,🤒,অসুস্থ;shy,🙈,লাজুক;hungry,🤤,ক্ষুধার্ত;tired,🥱,ক্লান্ত"],
+  family: ["👨‍👩‍👧","Family","পরিবার","dad,👨,বাবা;mom,👩,মা;baby,👶,শিশু;brother,👦,ভাই;sister,👧,বোন;grandpa,👴,দাদা;grandma,👵,দাদি;uncle,🧔,চাচা / মামা;friend,🧑‍🤝‍🧑,বন্ধু;family,👨‍👩‍👧,পরিবার"],
+  _more: ["","","","ice,🧊,বরফ;insect,🐛,পোকা;iguana,🦎,গিরগিটি;jet,🛩️,জেট বিমান;joker,🤡,জোকার;juice,🧃,রস;king,🤴,রাজা;kitten,🐈,বিড়ালছানা;queen,👸,রানী;question,❓,প্রশ্ন;quiet,🤫,চুপ;unicorn,🦄,ইউনিকর্ন;up,⬆️,উপরে;umbrella,☂️,ছাতা;xylophone,,জাইলোফোন;xray,,এক্স-রে;xerox,,ফটোকপি;yoyo,🪀,ইয়ো-ইয়ো;yarn,🧶,সুতা;yawn,🥱,হাই তোলা;yam,🍠,মিষ্টি আলু;zip,🤐,চেইন;zoo,,চিড়িয়াখানা;circle,⭕,বৃত্ত;square,🟦,বর্গ;triangle,🔺,ত্রিভুজ;diamond,🔷,হীরা"],
+};
+for (const k in TOPICS) {
+  const t = TOPICS[k]; t.items = mk(t[3]);
+  t.items.forEach(x => { const o = DICT.get(x.w); if (!o) DICT.set(x.w, x); else if (!o.p && x.p) o.p = x.p; });
+}
+const ALL = [...DICT.values()];
+
+const RHYMES = "cat hat bat mat rat fat;dog log frog fog;sun run fun bun gun;pen hen ten men den;bee tree see key tea;star car jar far bar;ball wall tall call fall;light night kite bite right;boat coat goat note;rain train plane brain chain;moon spoon noon soon;fish dish wish;bear chair hair pair;day play say way hay;cake lake snake make bake;ring sing king wing swing;bed red head bread;sock clock rock block;book cook look hook;bell shell well smell".split(";").map(x => x.split(" "));
+const pairs = s => s.split(",").map(x => x.split(" "));
+const OPP = pairs("hot cold,big small,up down,in out,day night,happy sad,fast slow,old new,hard soft,open close,tall short,full empty,clean dirty,light dark,wet dry,good bad,yes no,left right,near far,rich poor,easy difficult,early late,thick thin,love hate,win lose,buy sell,push pull,come go,laugh cry,sweet sour,brave scared,strong weak,wake sleep,begin end,above below,front back,inside outside,first last,more less");
+const SYN = pairs("big large,small little,happy glad,fast quick,begin start,end finish,smart clever,pretty beautiful,sad unhappy,angry mad,loud noisy,tiny small,close near,shout yell,jump leap,look see,talk speak,rock stone,kid child,huge giant,sofa couch,hard difficult,cold chilly,tired sleepy,stop halt,kind gentle,easy simple,shiny bright,scared afraid,hurry rush,road street,buy purchase,silent quiet,tasty delicious,mom mother");
+const PLU = pairs("cat cats,dog dogs,box boxes,bus buses,child children,man men,woman women,foot feet,tooth teeth,mouse mice,baby babies,leaf leaves,knife knives,goose geese,city cities,watch watches,dish dishes,fly flies,wolf wolves,person people");
+const PAST = pairs("go went,eat ate,run ran,see saw,sit sat,come came,give gave,take took,write wrote,drink drank,sleep slept,play played,jump jumped,walk walked,swim swam,sing sang,buy bought,make made,fall fell,fly flew,draw drew,know knew,tell told,say said,get got,help helped,call called,open opened,bring brought,catch caught");
+const ODD = ["fruits","vegetables","animals","birds","vehicles","body","food","clothes","home","toys","jobs"];
+
 // ---------- games ----------
 const shuffle = a => a.map(v => [Math.random(), v]).sort((x,y) => x[0]-y[0]).map(x => x[1]);
 const pick = a => a[Math.floor(Math.random()*a.length)];
-const GAMES = [["abc","🔤","ABC"],["pic","🖼️","Pictures"],["bn","🇧🇩","Bangla"],["miss","🧩","Missing"],["spell","✍️","Spell"]];
-let mode = "abc", round = 0;
+const ABCS = [..."abcdefghijklmnopqrstuvwxyz"];
+function sayBn(x){
+  if (hasVoice("bn")) say(x.b, "bn-BD", .85);
+  else if (ROMAN[x.w]) say(ROMAN[x.w], "en-IN", .85);
+}
+const GROUPS = [
+  ["Words", [["abc","🔤","ABC"],["pic","🖼️","Pictures"],["bn","🇧🇩","Bangla"],["miss","🧩","Missing"],["spell","✍️","Spell"]]],
+  ["Word play", [["rhyme","🎵","Rhymes"],["opp","↔️","Opposites"],["syn","🟰","Same"],["plural","👯","Plurals"],["past","⏪","Past"],["odd","🕵️","Odd one"],["first","🔡","1st letter"],["memory","🃏","Memory"]]],
+  ["Topics", Object.keys(TOPICS).filter(k => k[0] !== "_").map(k => [k, TOPICS[k][0], TOPICS[k][1]])]
+];
+let mode = "abc", topic = null, round = 0;
+const abcN = {}, bags = {};
 
-GAMES.forEach(([key, icon, label]) => {
-  const b = btn("", () => { mode = key; play(); });
-  b.innerHTML = `<span>${icon}</span>${label}`;
-  b.dataset.key = key;
-  $("nav").append(b);
+GROUPS.forEach(([name, list]) => {
+  const t = document.createElement("div"); t.className = "grp"; t.textContent = name;
+  const g = document.createElement("div"); g.className = "grid";
+  list.forEach(([key, icon, label]) => {
+    const b = btn("", () => {
+      if (name === "Topics") { topic = key; mode = "learn"; } else { topic = null; mode = key; }
+      play(); $("game").scrollIntoView({behavior:"smooth"});
+    });
+    b.innerHTML = `<span style="display:block;font-size:1.6rem">${icon}</span><small>${label}</small>`;
+    b.dataset.key = key; g.append(b);
+  });
+  $("nav").append(t, g);
 });
 
 function play(){
-  const id = ++round, g = $("game");
-  [...$("nav").children].forEach(b => b.setAttribute("aria-pressed", b.dataset.key === mode));
-  g.innerHTML = `<h2></h2><div class="big"></div><div class="row"></div><div class="row choices"></div><div id="gmsg" aria-live="polite"></div>`;
-  const [h, big, extra, choices] = g.children;
+  const id = ++round, g = $("game"), T = topic && TOPICS[topic];
+  document.querySelectorAll("#nav button").forEach(b => b.setAttribute("aria-pressed", b.dataset.key === (topic || mode)));
+  g.innerHTML = '<div class="row sub"></div><h2></h2><div class="big"></div><div class="row"></div><div class="row choices"></div><div id="gmsg" aria-live="polite"></div>';
+  const [sub, h, bigEl, extra, choices] = g.children;
+  const items = T ? T.items : ALL;
+  const P = items.filter(x => x.p).length >= 3 ? items.filter(x => x.p) : ALL.filter(x => x.p);
+  const bns = items.filter(x => x.b && x.w.length > 1);
+  const nxt = (arr, k) => { const key = (topic || "all") + k; if (!bags[key] || !bags[key].length) bags[key] = shuffle(arr); return bags[key].pop(); };
+  const others = (a, arr, n) => shuffle(arr.filter(x => x !== a && (!x.p || x.p !== a.p) && x.b !== a.b)).slice(0, n);
+  const letters = (L, n) => shuffle(ABCS.filter(c => c !== L)).slice(0, n);
+  let solved = false;
+
+  if (T) [["learn","📖 Learn"],["pic","🖼️ Pictures"],["bn","🇧🇩 Bangla"],["miss","🧩 Missing"],["spell","✍️ Spell"],["first","🔡 1st letter"],["memory","🃏 Memory"]]
+    .forEach(([k, l]) => { const b = btn(l, () => { mode = k; play(); }); if (k === mode) b.classList.add("go"); sub.append(b); });
+  sub.append(btn("☰ Menu", () => $("nav").scrollIntoView({behavior:"smooth"})));
+  if (T) h.textContent = `${T[0]} ${T[1]} · ${T[2]}`;
+
+  const win = o => {
+    solved = true; const pts = addStar();
+    $("gmsg").textContent = `🎉 Well done! +${pts} points ${o.msg ? "· " + o.msg : ""}`;
+    cheer();
+    if (o.say) say(o.say);
+    if (o.bn) sayBn(o.bn);
+    setTimeout(() => { if (id === round) play(); }, o.bn ? 3600 : 2800);
+  };
+  const ask = o => {
+    h.textContent = o.h; bigEl.innerHTML = o.big || "";
+    if (o.listen) { const b = btn("🔊 Listen", () => { run++; hush(); say(o.listen); }); b.className = "go"; extra.append(b); }
+    shuffle(o.opts).forEach(x => {
+      const b = btn(x.t, () => {
+        if (solved || b.disabled) return;
+        if (x.ok) { b.classList.add("right"); win(o); }
+        else { b.classList.add("wrong"); $("gmsg").textContent = "Try again 🙂"; oops(); }
+      });
+      choices.append(b);
+    });
+  };
+  const opts = (right, wrong, f = x => x) => [right, ...wrong].map(x => ({ t: f(x), ok: x === right }));
 
   if (mode === "abc") {
     h.textContent = "Tap a letter";
     extra.className = "row abc";
-    [..."ABCDEFGHIJKLMNOPQRSTUVWXYZ"].forEach(L => extra.append(btn(L, () => {
+    ABCS.forEach(L => extra.append(btn(L.toUpperCase(), () => {
       run++; hush();
-      const x = pick(PICS.filter(p => p.w[0] === L.toLowerCase()));
-      big.textContent = x ? x.p : L;
-      if (x) { const w = document.createElement("div"); w.textContent = x.w; big.append(w); }
-      $("gmsg").textContent = x ? `${L} for ${x.w} (${x.b})` : L;
-      say(x ? `${L}. ${L} for ${x.w}` : L, "en-US", .7);
+      const list = ALL.filter(x => x.w[0] === L && x.w.length > 1 && !x.w.includes(" ")).sort((a, b) => !!b.p - !!a.p);
+      if (!list.length) { bigEl.textContent = L.toUpperCase(); say(L.toUpperCase(), "en-US", .7); return; }
+      const n = abcN[L] = (abcN[L] ?? -1) + 1, x = list[n % list.length];
+      bigEl.innerHTML = (x.p || "") + `<div>${x.w}</div>`;
+      $("gmsg").textContent = `${L.toUpperCase()} for ${x.w} (${x.b})  ·  ${n % list.length + 1}/${list.length}`;
+      say(`${L.toUpperCase()}. ${L.toUpperCase()} for ${x.w}`, "en-US", .7);
     })));
-    return;
-  }
-
-  const answer = pick(PICS);
-  const others = shuffle(PICS.filter(x => x !== answer)).slice(0,2);
-  const listen = () => { run++; hush(); say(answer.w); };
-  const win = () => {
-    addStar(); $("gmsg").textContent = "🎉 Well done! " + answer.w + " = " + answer.b;
-    cheer();
-    setTimeout(() => { if (id === round) play(); }, 2500);
-  };
-  let solved = false;
-  const option = (label, correct) => {
-    const b = btn(label, () => {
-      if (solved) return;
-      if (correct) { solved = true; b.classList.add("right"); win(); }
-      else { b.classList.add("wrong"); $("gmsg").textContent = "Try again 🙂"; if (mode === "pic") oops(); }
+  } else if (mode === "learn") {
+    extra.className = "row";
+    T.items.forEach(x => {
+      const b = btn("", async () => { run++; hush(); $("gmsg").textContent = `${x.w} = ${x.b}`; await say(x.w, "en-US", .85); sayBn(x); });
+      b.innerHTML = `<span style="display:block;font-size:2.4rem">${x.p}</span>${x.w}`; b.style.minWidth = "96px";
+      extra.append(b);
     });
-    choices.append(b);
-  };
-  const speaker = () => { const b = btn("🔊 Listen", listen); b.className = "go"; extra.append(b); };
-
-  if (mode === "pic") {
-    h.textContent = "Find the picture for: " + answer.w;
-    speaker();
-    shuffle([answer, ...others]).forEach(x => option(x.p, x === answer));
-  }
-  if (mode === "bn") {
-    h.textContent = "Which English word is this?";
-    big.textContent = answer.b;
-    shuffle([answer, ...others]).forEach(x => option(x.w, x === answer));
-  }
-  if (mode === "miss") {
-    const i = Math.floor(Math.random()*answer.w.length), L = answer.w[i];
-    h.textContent = "Which letter is missing?";
-    big.textContent = answer.p + " " + answer.w.slice(0,i) + "_" + answer.w.slice(i+1);
-    speaker();
-    const wrong = shuffle([..."abcdefghijklmnopqrstuvwxyz"].filter(c => c !== L)).slice(0,2);
-    shuffle([L, ...wrong]).forEach(c => option(c, c === L));
-  }
-  if (mode === "spell") {
-    h.textContent = "Tap the letters in order";
-    let typed = "";
-    const show = () => big.textContent = answer.p + " " + typed + "_".repeat(answer.w.length - typed.length);
-    show(); speaker();
-    shuffle([...answer.w]).forEach(c => {
-      const b = btn(c, () => {
-        if (c !== answer.w[typed.length]) { $("gmsg").textContent = "Try another letter 🙂"; return; }
-        typed += c; b.disabled = true; b.classList.add("wrong"); show();
-        run++; hush();
-        if (typed === answer.w) win(); else say(c.toUpperCase());
+    $("gmsg").textContent = "Tap a picture to hear it";
+  } else if (mode === "memory") {
+    const six = shuffle(P).filter((x, i, ar) => ar.findIndex(y => y.p === x.p) === i).slice(0, 6);
+    h.textContent = "Match each picture with its word";
+    choices.className = "mem";
+    let open1 = null, lock = false, found = 0;
+    shuffle(six.flatMap(x => [{x, t: x.p}, {x, t: x.w}])).forEach(c => {
+      const b = btn("❓", () => {
+        if (lock || b.disabled || b === open1) return;
+        b.textContent = c.t; run++; hush(); say(c.x.w, "en-US", .9);
+        if (!open1) { open1 = b; b.c = c; return; }
+        if (open1.c.x === c.x) {
+          open1.disabled = b.disabled = true; open1.classList.add("right"); b.classList.add("right"); open1 = null;
+          if (++found === six.length) win({msg: "All matched!"});
+        } else {
+          lock = true; const a = open1; open1 = null;
+          setTimeout(() => { a.textContent = b.textContent = "❓"; lock = false; }, 1000);
+        }
       });
       choices.append(b);
     });
-    choices.querySelectorAll("button").forEach(b => b.style.minWidth = "60px");
+  } else if (mode === "pic") {
+    const a = nxt(P, "pic");
+    ask({h: "Find the picture for: " + a.w, listen: a.w, opts: opts(a, others(a, P, 2), x => x.p), msg: `${a.w} = ${a.b}`, say: a.w});
+  } else if (mode === "bn") {
+    const a = nxt(bns, "bn");
+    ask({h: "Which English word is this?", big: a.b, opts: opts(a, others(a, bns, 2), x => x.w), msg: `${a.w} = ${a.b}`, say: a.w, bn: a});
+  } else if (mode === "miss") {
+    const a = nxt(P, "miss"), i = Math.floor(Math.random() * a.w.length), L = a.w[i];
+    ask({h: "Which letter is missing?", big: `${a.p}<div>${a.w.slice(0,i)}_${a.w.slice(i+1)}</div>`, listen: a.w, opts: opts(L, letters(L, 2)), msg: a.w, say: a.w});
+  } else if (mode === "first") {
+    const a = nxt(P, "first"), L = a.w[0];
+    ask({h: "What is the first letter?", big: a.p, listen: a.w, opts: opts(L, letters(L, 2), x => x.toUpperCase()), msg: a.w, say: a.w});
+  } else if (mode === "spell") {
+    const sp = P.filter(x => x.w.length <= 8 && !x.w.includes(" "));
+    const a = nxt(sp.length ? sp : P, "spell");
+    let typed = "";
+    const show = () => bigEl.innerHTML = `${a.p}<div>${typed}${"_".repeat(a.w.length - typed.length)}</div>`;
+    h.textContent = "Tap the letters in order"; show();
+    const l = btn("🔊 Listen", () => { run++; hush(); say(a.w); }); l.className = "go"; extra.append(l);
+    shuffle([...a.w]).forEach(c => {
+      const b = btn(c, () => {
+        if (b.disabled || solved) return;
+        if (c !== a.w[typed.length]) { $("gmsg").textContent = "Try another letter 🙂"; oops(); return; }
+        typed += c; b.disabled = true; b.classList.add("wrong"); show();
+        if (typed === a.w) win({msg: a.w, say: a.w}); else { run++; hush(); say(c.toUpperCase()); }
+      });
+      b.style.minWidth = "60px"; choices.append(b);
+    });
+  } else if (mode === "rhyme") {
+    const grp = nxt(RHYMES, "rhyme"), [w, r] = shuffle(grp).slice(0, 2);
+    const bad = shuffle(RHYMES.filter(x => x !== grp).flat()).slice(0, 2);
+    ask({h: "Which word rhymes with " + w + "?", big: "🎵 " + w, listen: w, opts: opts(r, bad), msg: `${w} rhymes with ${r}`, say: `${w}, ${r}`});
+  } else if (mode === "opp" || mode === "syn") {
+    const src = mode === "opp" ? OPP : SYN, [a, b] = shuffle(nxt(src, mode));
+    const bad = shuffle(OPP.flat().filter(x => x !== a && x !== b)).slice(0, 2);
+    ask({h: mode === "opp" ? `What is the opposite of "${a}"?` : `Which word means the same as "${a}"?`, big: a, listen: a, opts: opts(b, bad), msg: `${a} - ${b}`, say: `${a}, ${b}`});
+  } else if (mode === "plural") {
+    const [s, p] = nxt(PLU, "plu");
+    const bad = shuffle([s+"s", s+"es", s.slice(0,-1)+"ies", s+"ren"].filter((x, i, ar) => x !== p && ar.indexOf(x) === i)).slice(0, 2);
+    ask({h: "Which one is right?", big: `One ${s}<div>Many ___</div>`, listen: s, opts: opts(p, bad), msg: `${s} - ${p}`, say: `${s}, ${p}`});
+  } else if (mode === "past") {
+    const [b, p] = nxt(PAST, "past");
+    const bad = shuffle([b+"ed", b+b.slice(-1)+"ed", b+"ing"].filter((x, i, ar) => x !== p && ar.indexOf(x) === i)).slice(0, 2);
+    ask({h: "Which one is right?", big: `Today I ${b}.<div>Yesterday I ___.</div>`, listen: b, opts: opts(p, bad), msg: `${b} - ${p}`, say: `${b}, ${p}`});
+  } else if (mode === "odd") {
+    const [A, B] = shuffle(ODD).slice(0, 2);
+    const good = shuffle(TOPICS[A].items).slice(0, 3);
+    const odd = shuffle(TOPICS[B].items.filter(x => !good.some(y => y.p === x.p)))[0];
+    ask({h: "Which one does not belong?", opts: opts(odd, good, x => x.p), msg: `${odd.w} is not in ${TOPICS[A][1]}`, say: odd.w});
   }
 }
 play();

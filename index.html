@@ -80,7 +80,7 @@ document.title = $("title").textContent = "English for " + NAME;
 
 let score = 0, streak = 0;
 try { score = +localStorage.getItem("score") || 0; } catch(e) {}
-const LEVELS = ["Score","Sprout 🌿","Explorer 🧭","Word Wizard 🧙","Super Reader 🦸","Champion 🏆"];
+const LEVELS = ["Seed","Sprout 🌿","Explorer 🧭","Word Wizard 🧙","Super Reader 🦸","Champion 🏆"];
 const lvl = () => Math.min(Math.floor(score / 100), LEVELS.length - 1);
 function showStars(){ $("stars").innerHTML = `⭐ ${score}<small>${LEVELS[lvl()]}${streak > 1 ? " · 🔥" + streak : ""}</small>`; }
 function toast(t){ const e = $("toast"); e.textContent = t; e.hidden = false; setTimeout(() => e.hidden = true, 2800); }
